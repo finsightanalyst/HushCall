@@ -1,0 +1,116 @@
+<resources>
+    <string name="app_name">HushCall</string>
+
+    <!-- System Services -->
+    <string name="accessibility_service_label">HushCall Overlay Guard</string>
+    <string name="accessibility_service_description">Detects and dismisses intrusive carrier and dialer spam alert popups (Airtel, Jio, Vi, BSNL) in real time and logs intercepted alerts strictly on your device. No data ever leaves your phone.</string>
+    <string name="notification_listener_label">HushCall Alert Silencer</string>
+    <string name="call_screening_label">HushCall Pre-Ring Screener</string>
+
+    <!-- Navigation -->
+    <string name="nav_shield">Shield</string>
+    <string name="nav_logs">Logs</string>
+    <string name="nav_rules">Rules</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Dashboard -->
+    <string name="brand_tagline">SILENT CARRIER SPAM GUARD</string>
+    <string name="status_active_title">Shield Active</string>
+    <string name="status_active_subtitle">Monitoring overlays &amp; alerts silently on-device</string>
+    <string name="status_partial_title">Partially Armed</string>
+    <string name="status_partial_subtitle">Enable remaining system guards for full coverage</string>
+    <string name="status_setup_title">Setup Required</string>
+    <string name="status_setup_subtitle">Grant Accessibility &amp; Notification access to start</string>
+    <string name="status_paused_title">Shield Paused</string>
+    <string name="status_paused_subtitle">Tap the switch to resume silent alert blocking</string>
+
+    <string name="metric_today">Today</string>
+    <string name="metric_overlays">Overlays</string>
+    <string name="metric_silenced">Silenced</string>
+    <string name="metric_blocked">Blocked</string>
+
+    <string name="section_guards">Protection Guards</string>
+    <string name="section_quick_tools">Quick Actions</string>
+    <string name="section_recent_activity">Recent Intercepts</string>
+    <string name="action_view_all">View all</string>
+    <string name="action_enable">Enable</string>
+    <string name="action_enabled">Active</string>
+    <string name="action_configure">Manage</string>
+    <string name="action_run_test">Send Test Alert</string>
+    <string name="action_add_number">Block Number</string>
+
+    <string name="guard_accessibility_title">Accessibility Overlay Guard</string>
+    <string name="guard_accessibility_desc">Auto-dismisses spam warning popups &amp; flash banners before they interrupt you</string>
+    <string name="guard_notification_title">Notification Alert Silencer</string>
+    <string name="guard_notification_desc">Cancels carrier spam alerts &amp; telemarketing banners in real time</string>
+    <string name="guard_screening_title">Pre-Ring Call Screener</string>
+    <string name="guard_screening_desc">Optional Android caller screening to silently reject blocked numbers &amp; 140/160 series</string>
+    <string name="guard_battery_title">Unrestricted Background</string>
+    <string name="guard_battery_desc">Prevents Android from pausing HushCall while your screen is locked</string>
+
+    <!-- Self Test -->
+    <string name="test_channel_name">HushCall Self-Test Alerts</string>
+    <string name="test_channel_desc">Local diagnostic notifications used to verify real-time spam alert silencing.</string>
+    <string name="test_sent_snackbar">Test alert posted — check Logs in a moment if Alert Silencer is enabled.</string>
+    <string name="test_notif_permission_needed">Allow notifications so HushCall can post a local self-test alert.</string>
+
+    <!-- Prominent Disclosure -->
+    <string name="disclosure_title">Accessibility Access Disclosure</string>
+    <string name="disclosure_body">HushCall uses the Android AccessibilityService API solely to detect and automatically dismiss intrusive telecom spam alert popups and banners (such as Airtel, Jio, Vi, BSNL, and dialer spam warnings).\n\n• Only reads window text when matching spam alert rules.\n• Never sends, shares, or uploads any data — HushCall has zero Internet permission.\n• Saves intercepted alert logs locally on your device so you can review and block numbers.</string>
+    <string name="disclosure_accept">Continue to Settings</string>
+    <string name="disclosure_decline">Not Now</string>
+
+    <!-- Logs -->
+    <string name="logs_title">Intercept Logs</string>
+    <string name="logs_search_hint">Search number, carrier, alert text…</string>
+    <string name="logs_empty_title">All Quiet So Far</string>
+    <string name="logs_empty_subtitle">Intercepted spam overlays, silenced carrier alerts, and screened calls will appear here automatically.</string>
+    <string name="logs_clear_title">Clear Intercept Logs?</string>
+    <string name="logs_clear_body">This removes saved local alert logs. Your blocked numbers and keyword rules stay safe.</string>
+    <string name="action_block">Block</string>
+    <string name="action_unblock">Unblock</string>
+    <string name="action_trust">Trust</string>
+    <string name="action_untrust">Remove Trust</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_export">Export CSV</string>
+    <string name="copied_number">Number copied to clipboard</string>
+
+    <!-- Rules -->
+    <string name="rules_title">Rules &amp; Lists</string>
+    <string name="tab_blocklist">Blocklist</string>
+    <string name="tab_trusted">Trusted</string>
+    <string name="tab_keywords">Keywords</string>
+    <string name="empty_blocklist_title">No Blocked Numbers</string>
+    <string name="empty_blocklist_subtitle">Block numbers from the Intercept Logs or tap + to add a number or prefix like 140.</string>
+    <string name="empty_trusted_title">No Trusted Numbers</string>
+    <string name="empty_trusted_subtitle">Numbers added here will never be auto-dismissed or rejected even if flagged by a carrier.</string>
+    <string name="empty_keywords_title">No Matching Keywords</string>
+    <string name="empty_keywords_subtitle">Add carrier phrases like “Suspected Spam” or “Promotional Call” to detect overlays.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Shield Settings</string>
+    <string name="settings_privacy_badge">100% On-Device • Zero Internet Permission</string>
+    <string name="settings_privacy_body">HushCall operates entirely offline. All intercepted spam alert logs, blocked numbers, and filter keywords stay strictly inside your phone\'s private local database.</string>
+    <string name="settings_group_behavior">Interception Behavior</string>
+    <string name="settings_group_prefixes">India Telemarketer Series (Pre-Ring)</string>
+    <string name="settings_group_appearance">Appearance</string>
+    <string name="settings_group_data">Diagnostics &amp; Data</string>
+    <string name="pref_dismiss_overlays">Auto-Dismiss Spam Overlays</string>
+    <string name="pref_dismiss_overlays_desc">Tap close/ignore buttons on matching carrier spam popups via Accessibility</string>
+    <string name="pref_silence_notifications">Auto-Silence Alert Notifications</string>
+    <string name="pref_silence_notifications_desc">Immediately cancel matching heads-up spam alert banners</string>
+    <string name="pref_back_fallback">Back-Button Fallback</string>
+    <string name="pref_back_fallback_desc">Dismiss stubborn modal spam popups if no close button is exposed</string>
+    <string name="pref_respect_allowlist">Respect Trusted Allowlist</string>
+    <string name="pref_respect_allowlist_desc">Skip auto-dismissal and blocking for numbers marked as Trusted</string>
+    <string name="pref_haptic">Subtle Haptic Pulse</string>
+    <string name="pref_haptic_desc">Tiny tactile buzz when an alert is silently caught</string>
+    <string name="pref_block_140">Block 140xxxxxxx Series</string>
+    <string name="pref_block_140_desc">TRAI-assigned promotional &amp; telemarketing number prefix (requires Pre-Ring Screener)</string>
+    <string name="pref_block_160">Block 160xxxxxxx Series</string>
+    <string name="pref_block_160_desc">Warning: includes banks, insurance &amp; service calls in addition to promotions</string>
+</resources>

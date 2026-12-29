@@ -1,0 +1,6 @@
+{
+  "name": "HushCall",
+  "description": "Silently dismisses carrier spam alert overlays and notifications in real time and logs intercepted calls locally so you can block telemarketers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
