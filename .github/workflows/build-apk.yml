@@ -84,8 +84,25 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Prepare APK for Release
-        run: cp app/build/outputs/apk/debug/app-debug.apk HushCall.apk
+      - name: Prepare & verify signed APK for Release
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(ls "$SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n1)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" sign \
+              --ks debug.keystore \
+              --ks-key-alias androiddebugkey \
+              --ks-pass pass:android \
+              --key-pass pass:android \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              --out HushCall.apk \
+              app/build/outputs/apk/debug/app-debug.apk
+            "$APKSIGNER" verify --verbose HushCall.apk
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk HushCall.apk
+          fi
 
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
