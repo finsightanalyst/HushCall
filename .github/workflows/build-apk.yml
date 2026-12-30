@@ -123,6 +123,6 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: HushCall v1.0.${{ github.run_number }}
-          body: "Non-debuggable release build of **HushCall** with Accessibility strictly scoped to dialer & Indian carrier apps (never UPI/banking apps), zero Contacts permission, and zero Internet permission. Note: uninstall any older debug build first before installing this release APK."
+          body: "Non-debuggable **UPI & Google Pay Safe** release of **HushCall** — **Zero Accessibility Service** (never triggers payment blocks), zero Contacts permission, and zero Internet permission. Uses Android's Pre-Ring Call Screener + Notification Alert Silencer. Note: uninstall any older version first, and after installing restart your phone once if Google Pay had previously blocked payments."
           files: HushCall.apk
           make_latest: "true"

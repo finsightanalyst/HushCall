@@ -28,14 +28,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.AccessibilityNew
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.PhoneDisabled
 import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -79,10 +77,10 @@ import com.example.ui.theme.LocalHushCallExtras
 fun ShieldDashboardScreen(
     uiState: HushCallUiState,
     onToggleMasterShield: (Boolean) -> Unit,
-    onRequestAccessibility: () -> Unit,
     onOpenNotificationListener: () -> Unit,
     onRequestCallScreening: () -> Unit,
     onOpenBatterySettings: () -> Unit,
+    onOpenAppInfo: () -> Unit,
     onRunSelfTest: () -> Unit,
     onOpenAddNumber: () -> Unit,
     onNavigateToLogs: () -> Unit,
@@ -94,8 +92,12 @@ fun ShieldDashboardScreen(
     val extras = LocalHushCallExtras.current
     val guards = uiState.guardStatus
     val masterOn = uiState.settings.masterShieldEnabled
-    val coreArmedCount = listOf(guards.accessibilityEnabled, guards.notificationListenerEnabled).count { it }
-    val isFullyArmed = masterOn && coreArmedCount == 2
+    val coreTotal = if (guards.callScreeningSupported) 2 else 1
+    val coreArmedCount = buildList {
+        add(guards.notificationListenerEnabled)
+        if (guards.callScreeningSupported) add(guards.callScreeningHeld)
+    }.count { it }
+    val isFullyArmed = masterOn && coreArmedCount == coreTotal
 
     val blockedSet = uiState.blockedNumbers.map { it.phoneNumber }.toSet()
     val trustedSet = uiState.trustedNumbers.map { it.phoneNumber }.toSet()
@@ -112,7 +114,8 @@ fun ShieldDashboardScreen(
                 BrandTopRow(
                     isFullyArmed = isFullyArmed,
                     masterOn = masterOn,
-                    coreArmedCount = coreArmedCount
+                    coreArmedCount = coreArmedCount,
+                    coreTotal = coreTotal
                 )
             }
 
@@ -120,6 +123,7 @@ fun ShieldDashboardScreen(
                 HeroShieldCard(
                     masterOn = masterOn,
                     coreArmedCount = coreArmedCount,
+                    coreTotal = coreTotal,
                     isFullyArmed = isFullyArmed,
                     onToggleMasterShield = onToggleMasterShield
                 )
@@ -128,7 +132,7 @@ fun ShieldDashboardScreen(
             item {
                 MetricsStrip(
                     todayCount = uiState.metrics.caughtToday,
-                    overlayCount = uiState.metrics.overlaysDismissed,
+                    preRingCount = uiState.metrics.preRingBlocked,
                     silencedCount = uiState.metrics.alertsSilenced,
                     blockedCount = uiState.metrics.blockedNumbersCount
                 )
@@ -140,15 +144,17 @@ fun ShieldDashboardScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    GuardStatusCard(
-                        icon = Icons.Outlined.AccessibilityNew,
-                        title = stringResource(R.string.guard_accessibility_title),
-                        description = stringResource(R.string.guard_accessibility_desc),
-                        isEnabled = guards.accessibilityEnabled,
-                        isOptional = true,
-                        onClick = onRequestAccessibility,
-                        testTag = "guard_accessibility_card"
-                    )
+                    if (guards.callScreeningSupported) {
+                        GuardStatusCard(
+                            icon = Icons.Outlined.PhoneDisabled,
+                            title = stringResource(R.string.guard_screening_title),
+                            description = stringResource(R.string.guard_screening_desc),
+                            isEnabled = guards.callScreeningHeld,
+                            isOptional = false,
+                            onClick = onRequestCallScreening,
+                            testTag = "guard_screening_card"
+                        )
+                    }
                     GuardStatusCard(
                         icon = Icons.Outlined.NotificationsOff,
                         title = stringResource(R.string.guard_notification_title),
@@ -158,17 +164,6 @@ fun ShieldDashboardScreen(
                         onClick = onOpenNotificationListener,
                         testTag = "guard_notification_card"
                     )
-                    if (guards.callScreeningSupported) {
-                        GuardStatusCard(
-                            icon = Icons.Outlined.PhoneDisabled,
-                            title = stringResource(R.string.guard_screening_title),
-                            description = stringResource(R.string.guard_screening_desc),
-                            isEnabled = guards.callScreeningHeld,
-                            isOptional = true,
-                            onClick = onRequestCallScreening,
-                            testTag = "guard_screening_card"
-                        )
-                    }
                     GuardStatusCard(
                         icon = Icons.Outlined.BatteryChargingFull,
                         title = stringResource(R.string.guard_battery_title),
@@ -182,10 +177,7 @@ fun ShieldDashboardScreen(
             }
 
             item {
-                UpiCompatibilityCard(
-                    accessibilityEnabled = guards.accessibilityEnabled,
-                    onManageAccessibility = onRequestAccessibility
-                )
+                UpiSafeCard(onOpenAppInfo = onOpenAppInfo)
             }
 
             item {
@@ -297,7 +289,8 @@ fun ShieldDashboardScreen(
 private fun BrandTopRow(
     isFullyArmed: Boolean,
     masterOn: Boolean,
-    coreArmedCount: Int
+    coreArmedCount: Int,
+    coreTotal: Int
 ) {
     val extras = LocalHushCallExtras.current
     val pillColor = when {
@@ -313,7 +306,7 @@ private fun BrandTopRow(
     val pillLabel = when {
         isFullyArmed -> "ARMED"
         !masterOn -> "PAUSED"
-        else -> "$coreArmedCount/2 ON"
+        else -> "$coreArmedCount/$coreTotal ON"
     }
 
     Row(
@@ -364,6 +357,7 @@ private fun BrandTopRow(
 private fun HeroShieldCard(
     masterOn: Boolean,
     coreArmedCount: Int,
+    coreTotal: Int,
     isFullyArmed: Boolean,
     onToggleMasterShield: (Boolean) -> Unit
 ) {
@@ -403,14 +397,14 @@ private fun HeroShieldCard(
 
     val titleRes = when {
         !masterOn -> R.string.status_paused_title
-        coreArmedCount == 2 -> R.string.status_active_title
-        coreArmedCount == 1 -> R.string.status_partial_title
+        coreArmedCount == coreTotal -> R.string.status_active_title
+        coreArmedCount > 0 -> R.string.status_partial_title
         else -> R.string.status_setup_title
     }
     val subtitleRes = when {
         !masterOn -> R.string.status_paused_subtitle
-        coreArmedCount == 2 -> R.string.status_active_subtitle
-        coreArmedCount == 1 -> R.string.status_partial_subtitle
+        coreArmedCount == coreTotal -> R.string.status_active_subtitle
+        coreArmedCount > 0 -> R.string.status_partial_subtitle
         else -> R.string.status_setup_subtitle
     }
 
@@ -513,7 +507,7 @@ private fun HeroShieldCard(
 @Composable
 private fun MetricsStrip(
     todayCount: Int,
-    overlayCount: Int,
+    preRingCount: Int,
     silencedCount: Int,
     blockedCount: Int
 ) {
@@ -522,7 +516,7 @@ private fun MetricsStrip(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         MetricTile(stringResource(R.string.metric_today), todayCount, Modifier.weight(1f))
-        MetricTile(stringResource(R.string.metric_overlays), overlayCount, Modifier.weight(1f))
+        MetricTile(stringResource(R.string.metric_pre_ring), preRingCount, Modifier.weight(1f))
         MetricTile(stringResource(R.string.metric_silenced), silencedCount, Modifier.weight(1f))
         MetricTile(stringResource(R.string.metric_blocked), blockedCount, Modifier.weight(1f))
     }
@@ -653,21 +647,15 @@ private fun GuardStatusCard(
 }
 
 @Composable
-private fun UpiCompatibilityCard(
-    accessibilityEnabled: Boolean,
-    onManageAccessibility: () -> Unit
-) {
+private fun UpiSafeCard(onOpenAppInfo: () -> Unit) {
     val extras = LocalHushCallExtras.current
-    val accent = if (accessibilityEnabled) extras.warning else extras.success
-    val container = if (accessibilityEnabled) extras.warningContainer else extras.successContainer
-
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("upi_compatibility_card"),
-        color = container,
+            .testTag("upi_safe_card"),
+        color = extras.successContainer,
         shape = MaterialTheme.shapes.large,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f))
+        border = BorderStroke(1.dp, extras.success.copy(alpha = 0.35f))
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -675,51 +663,45 @@ private fun UpiCompatibilityCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.AccountBalanceWallet,
+                    imageVector = Icons.Outlined.VerifiedUser,
                     contentDescription = null,
-                    tint = accent,
+                    tint = extras.success,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.upi_compat_title),
+                    text = stringResource(R.string.upi_safe_title),
                     style = MaterialTheme.typography.titleSmall,
-                    color = accent,
+                    color = extras.success,
                     modifier = Modifier.weight(1f)
                 )
-                if (!accessibilityEnabled) {
-                    Surface(
-                        color = accent.copy(alpha = 0.16f),
-                        shape = RoundedCornerShape(999.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.upi_compat_action_safe),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = accent,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
+                Surface(
+                    color = extras.success.copy(alpha = 0.16f),
+                    shape = RoundedCornerShape(999.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.upi_safe_badge),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = extras.success,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
                 }
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = stringResource(
-                    if (accessibilityEnabled) R.string.upi_compat_body_on else R.string.upi_compat_body_off
-                ),
+                text = stringResource(R.string.upi_safe_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            if (accessibilityEnabled) {
-                Spacer(modifier = Modifier.height(8.dp))
-                TextButton(
-                    onClick = onManageAccessibility,
-                    modifier = Modifier.testTag("upi_manage_accessibility_btn")
-                ) {
-                    Text(
-                        text = stringResource(R.string.upi_compat_action_pause),
-                        color = accent
-                    )
-                }
+            Spacer(modifier = Modifier.height(4.dp))
+            TextButton(
+                onClick = onOpenAppInfo,
+                modifier = Modifier.testTag("upi_open_app_info_btn")
+            ) {
+                Text(
+                    text = stringResource(R.string.upi_safe_open_app_info),
+                    color = extras.success
+                )
             }
         }
     }

@@ -26,20 +26,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Accessibility Service: detects and dismisses carrier/dialer spam alert overlays in real time -->
-        <service
-            android:name=".service.SpamOverlayAccessibilityService"
-            android:exported="true"
-            android:label="@string/accessibility_service_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config" />
-        </service>
-
         <!-- Notification Listener Service: silences and logs carrier spam alert notifications -->
         <service
             android:name=".service.SpamNotificationListenerService"
@@ -51,7 +37,7 @@
             </intent-filter>
         </service>
 
-        <!-- Call Screening Service (Android 10+): optional pre-ring rejection for blocked numbers and prefixes -->
+        <!-- Call Screening Service (Android 10+): rejects blocked numbers and 140/160 telemarketer prefixes before ringing -->
         <service
             android:name=".service.HushCallScreeningService"
             android:exported="true"

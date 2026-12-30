@@ -54,16 +54,14 @@ import com.example.ui.theme.LocalHushCallExtras
 @Composable
 fun SettingsScreen(
     uiState: HushCallUiState,
-    onDismissOverlaysChange: (Boolean) -> Unit,
     onSilenceNotificationsChange: (Boolean) -> Unit,
-    onAutoBackFallbackChange: (Boolean) -> Unit,
     onRespectAllowlistChange: (Boolean) -> Unit,
     onHapticChange: (Boolean) -> Unit,
     onBlock140Change: (Boolean) -> Unit,
     onBlock160Change: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onExportCsv: () -> Unit,
-    onShowDisclosure: () -> Unit,
+    onShowRestrictedGuide: () -> Unit,
     onClearAllLogs: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -157,27 +155,11 @@ fun SettingsScreen(
             item {
                 SettingsGroup(title = stringResource(R.string.settings_group_behavior)) {
                     ToggleRow(
-                        title = stringResource(R.string.pref_dismiss_overlays),
-                        description = stringResource(R.string.pref_dismiss_overlays_desc),
-                        checked = settings.dismissOverlaysEnabled,
-                        onCheckedChange = onDismissOverlaysChange,
-                        testTag = "pref_dismiss_overlays"
-                    )
-                    HorizontalDivider(color = extras.cardBorder)
-                    ToggleRow(
                         title = stringResource(R.string.pref_silence_notifications),
                         description = stringResource(R.string.pref_silence_notifications_desc),
                         checked = settings.silenceNotificationsEnabled,
                         onCheckedChange = onSilenceNotificationsChange,
                         testTag = "pref_silence_notifications"
-                    )
-                    HorizontalDivider(color = extras.cardBorder)
-                    ToggleRow(
-                        title = stringResource(R.string.pref_back_fallback),
-                        description = stringResource(R.string.pref_back_fallback_desc),
-                        checked = settings.autoBackFallbackEnabled,
-                        onCheckedChange = onAutoBackFallbackChange,
-                        testTag = "pref_back_fallback"
                     )
                     HorizontalDivider(color = extras.cardBorder)
                     ToggleRow(
@@ -250,10 +232,10 @@ fun SettingsScreen(
                     HorizontalDivider(color = extras.cardBorder)
                     ActionRow(
                         icon = Icons.Outlined.Policy,
-                        title = "Accessibility Disclosure",
-                        description = "Review what HushCall accesses and why",
-                        onClick = onShowDisclosure,
-                        testTag = "settings_show_disclosure"
+                        title = "Allow Restricted Settings Guide",
+                        description = "One-time Android 13+ step for Notification Access",
+                        onClick = onShowRestrictedGuide,
+                        testTag = "settings_show_restricted_guide"
                     )
                     HorizontalDivider(color = extras.cardBorder)
                     ActionRow(

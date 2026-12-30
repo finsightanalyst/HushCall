@@ -16,20 +16,17 @@ import com.example.data.local.NumberListType
 import com.example.data.local.ThemeMode
 import com.example.service.ServiceStatusHelper
 import com.example.service.SpamNotificationListenerService
-import com.example.service.SpamOverlayAccessibilityService
 import com.example.service.SystemGuardStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
 enum class LogFilter(val label: String) {
     ALL("All"),
-    OVERLAYS("Overlays"),
     NOTIFICATIONS("Notifications"),
     PRE_RING("Pre-Ring"),
     BLOCKED("Blocked"),
@@ -38,7 +35,7 @@ enum class LogFilter(val label: String) {
 
 data class ShieldMetrics(
     val caughtToday: Int = 0,
-    val overlaysDismissed: Int = 0,
+    val preRingBlocked: Int = 0,
     val alertsSilenced: Int = 0,
     val blockedNumbersCount: Int = 0
 )
@@ -46,7 +43,6 @@ data class ShieldMetrics(
 data class HushCallUiState(
     val settings: ShieldSettings = ShieldSettings(),
     val guardStatus: SystemGuardStatus = SystemGuardStatus(),
-    val accessibilityLiveConnected: Boolean = false,
     val notificationLiveConnected: Boolean = false,
     val allAlerts: List<InterceptedAlertEntity> = emptyList(),
     val filteredAlerts: List<InterceptedAlertEntity> = emptyList(),
@@ -63,7 +59,6 @@ private data class FilterInputs(
     val query: String,
     val filter: LogFilter,
     val status: SystemGuardStatus,
-    val accConnected: Boolean,
     val notifConnected: Boolean
 )
 
@@ -83,10 +78,9 @@ class HushCallViewModel(
         _searchQuery,
         _activeFilter,
         _guardStatus,
-        SpamOverlayAccessibilityService.isConnected,
         SpamNotificationListenerService.isConnected
-    ) { query, filter, status, accConnected, notifConnected ->
-        FilterInputs(query, filter, status, accConnected, notifConnected)
+    ) { query, filter, status, notifConnected ->
+        FilterInputs(query, filter, status, notifConnected)
     }
 
     val uiState: StateFlow<HushCallUiState> = combine(
@@ -108,7 +102,6 @@ class HushCallViewModel(
         val filtered = alerts.filter { alert ->
             val matchesFilter = when (inputs.filter) {
                 LogFilter.ALL -> true
-                LogFilter.OVERLAYS -> alert.source == AlertSource.OVERLAY
                 LogFilter.NOTIFICATIONS -> alert.source == AlertSource.NOTIFICATION
                 LogFilter.PRE_RING -> alert.source == AlertSource.PRE_RING
                 LogFilter.BLOCKED -> blockedSet.contains(alert.phoneNumber) ||
@@ -129,8 +122,8 @@ class HushCallViewModel(
         val startOfDay = startOfTodayMillis()
         val metrics = ShieldMetrics(
             caughtToday = alerts.count { it.timestamp >= startOfDay },
-            overlaysDismissed = alerts.count {
-                it.source == AlertSource.OVERLAY && it.actionTaken == AlertAction.DISMISSED
+            preRingBlocked = alerts.count {
+                it.source == AlertSource.PRE_RING && it.actionTaken == AlertAction.REJECTED
             },
             alertsSilenced = alerts.count {
                 it.source == AlertSource.NOTIFICATION && it.actionTaken == AlertAction.SILENCED
@@ -141,7 +134,6 @@ class HushCallViewModel(
         HushCallUiState(
             settings = settings,
             guardStatus = inputs.status,
-            accessibilityLiveConnected = inputs.accConnected,
             notificationLiveConnected = inputs.notifConnected,
             allAlerts = alerts,
             filteredAlerts = filtered,
@@ -175,16 +167,8 @@ class HushCallViewModel(
         prefs.update { it.copy(masterShieldEnabled = enabled) }
     }
 
-    fun setDismissOverlaysEnabled(enabled: Boolean) {
-        prefs.update { it.copy(dismissOverlaysEnabled = enabled) }
-    }
-
     fun setSilenceNotificationsEnabled(enabled: Boolean) {
         prefs.update { it.copy(silenceNotificationsEnabled = enabled) }
-    }
-
-    fun setAutoBackFallbackEnabled(enabled: Boolean) {
-        prefs.update { it.copy(autoBackFallbackEnabled = enabled) }
     }
 
     fun setRespectAllowlist(enabled: Boolean) {
@@ -205,10 +189,6 @@ class HushCallViewModel(
 
     fun setThemeMode(mode: ThemeMode) {
         prefs.update(explicitThemeChange = true) { it.copy(themeMode = mode) }
-    }
-
-    fun markDisclosureAccepted() {
-        prefs.update { it.copy(accessibilityDisclosureAccepted = true) }
     }
 
     fun addOrUpdateNumber(

@@ -362,8 +362,8 @@ fun QuietEmptyState(
 }
 
 @Composable
-fun ProminentDisclosureDialog(
-    onAccept: () -> Unit,
+fun RestrictedSettingsDialog(
+    onOpenAppInfo: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -377,31 +377,31 @@ fun ProminentDisclosureDialog(
         },
         title = {
             Text(
-                text = stringResource(R.string.disclosure_title),
+                text = stringResource(R.string.restricted_title),
                 style = MaterialTheme.typography.headlineSmall
             )
         },
         text = {
             Text(
-                text = stringResource(R.string.disclosure_body),
+                text = stringResource(R.string.restricted_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
         confirmButton = {
             Button(
-                onClick = onAccept,
-                modifier = Modifier.testTag("disclosure_accept_btn")
+                onClick = onOpenAppInfo,
+                modifier = Modifier.testTag("restricted_open_app_info_btn")
             ) {
-                Text(stringResource(R.string.disclosure_accept))
+                Text(stringResource(R.string.restricted_open))
             }
         },
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
-                modifier = Modifier.testTag("disclosure_decline_btn")
+                modifier = Modifier.testTag("restricted_close_btn")
             ) {
-                Text(stringResource(R.string.disclosure_decline))
+                Text(stringResource(R.string.restricted_close))
             }
         }
     )

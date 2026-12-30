@@ -66,7 +66,7 @@ import com.example.service.ServiceStatusHelper
 import com.example.ui.HushCallViewModel
 import com.example.ui.components.AddNumberDialog
 import com.example.ui.components.AlertDetailSheet
-import com.example.ui.components.ProminentDisclosureDialog
+import com.example.ui.components.RestrictedSettingsDialog
 import com.example.ui.screens.BlocklistRulesScreen
 import com.example.ui.screens.CallLogsScreen
 import com.example.ui.screens.SettingsScreen
@@ -118,7 +118,7 @@ private fun HushCallRoot(viewModel: HushCallViewModel) {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    var showDisclosureDialog by remember { mutableStateOf(false) }
+    var showRestrictedGuideDialog by remember { mutableStateOf(false) }
     var showAddNumberDialog by remember { mutableStateOf(false) }
     var selectedAlert by remember { mutableStateOf<InterceptedAlertEntity?>(null) }
 
@@ -164,14 +164,6 @@ private fun HushCallRoot(viewModel: HushCallViewModel) {
         }
     }
 
-    val triggerAccessibilitySetup: () -> Unit = {
-        if (!uiState.settings.accessibilityDisclosureAccepted && !uiState.guardStatus.accessibilityEnabled) {
-            showDisclosureDialog = true
-        } else {
-            ServiceStatusHelper.openAccessibilitySettings(context)
-        }
-    }
-
     val triggerCallScreeningSetup: () -> Unit = {
         val intent = ServiceStatusHelper.createCallScreeningRoleIntent(context)
         if (intent != null) {
@@ -205,14 +197,13 @@ private fun HushCallRoot(viewModel: HushCallViewModel) {
         val backStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = backStackEntry?.destination?.route ?: Routes.SHIELD
 
-        if (showDisclosureDialog) {
-            ProminentDisclosureDialog(
-                onAccept = {
-                    viewModel.markDisclosureAccepted()
-                    showDisclosureDialog = false
-                    ServiceStatusHelper.openAccessibilitySettings(context)
+        if (showRestrictedGuideDialog) {
+            RestrictedSettingsDialog(
+                onOpenAppInfo = {
+                    showRestrictedGuideDialog = false
+                    ServiceStatusHelper.openAppDetailsSettings(context)
                 },
-                onDismiss = { showDisclosureDialog = false }
+                onDismiss = { showRestrictedGuideDialog = false }
             )
         }
 
@@ -319,7 +310,6 @@ private fun HushCallRoot(viewModel: HushCallViewModel) {
                                 ShieldDashboardScreen(
                                     uiState = uiState,
                                     onToggleMasterShield = viewModel::setMasterShieldEnabled,
-                                    onRequestAccessibility = triggerAccessibilitySetup,
                                     onOpenNotificationListener = {
                                         ServiceStatusHelper.openNotificationListenerSettings(context)
                                     },
@@ -327,6 +317,7 @@ private fun HushCallRoot(viewModel: HushCallViewModel) {
                                     onOpenBatterySettings = {
                                         ServiceStatusHelper.openBatteryOptimizationSettings(context)
                                     },
+                                    onOpenAppInfo = { showRestrictedGuideDialog = true },
                                     onRunSelfTest = triggerSelfTest,
                                     onOpenAddNumber = { showAddNumberDialog = true },
                                     onNavigateToLogs = { navigateTo(Routes.LOGS) },
@@ -360,16 +351,14 @@ private fun HushCallRoot(viewModel: HushCallViewModel) {
                             composable(Routes.SETTINGS) {
                                 SettingsScreen(
                                     uiState = uiState,
-                                    onDismissOverlaysChange = viewModel::setDismissOverlaysEnabled,
                                     onSilenceNotificationsChange = viewModel::setSilenceNotificationsEnabled,
-                                    onAutoBackFallbackChange = viewModel::setAutoBackFallbackEnabled,
                                     onRespectAllowlistChange = viewModel::setRespectAllowlist,
                                     onHapticChange = viewModel::setHapticFeedback,
                                     onBlock140Change = viewModel::setPreRingBlock140,
                                     onBlock160Change = viewModel::setPreRingBlock160,
                                     onThemeModeChange = viewModel::setThemeMode,
                                     onExportCsv = exportCsv,
-                                    onShowDisclosure = { showDisclosureDialog = true },
+                                    onShowRestrictedGuide = { showRestrictedGuideDialog = true },
                                     onClearAllLogs = viewModel::clearAllAlerts
                                 )
                             }

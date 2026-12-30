@@ -3,22 +3,20 @@ package com.example.service
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.role.RoleManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
-import android.text.TextUtils
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.example.R
 
 data class SystemGuardStatus(
-    val accessibilityEnabled: Boolean = false,
     val notificationListenerEnabled: Boolean = false,
     val callScreeningHeld: Boolean = false,
     val callScreeningSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
@@ -38,31 +36,12 @@ object ServiceStatusHelper {
             true
         }
         return SystemGuardStatus(
-            accessibilityEnabled = isAccessibilityServiceEnabled(context),
             notificationListenerEnabled = isNotificationListenerEnabled(context),
             callScreeningHeld = isCallScreeningRoleHeld(context),
             callScreeningSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
             ignoringBatteryOptimizations = isIgnoringBatteryOptimizations(context),
             postNotificationsGranted = notifGranted
         )
-    }
-
-    fun isAccessibilityServiceEnabled(context: Context): Boolean {
-        val expectedComponent = ComponentName(context, SpamOverlayAccessibilityService::class.java)
-        val enabledServices = Settings.Secure.getString(
-            context.contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
-
-        val splitter = TextUtils.SimpleStringSplitter(':')
-        splitter.setString(enabledServices)
-        while (splitter.hasNext()) {
-            val componentName = ComponentName.unflattenFromString(splitter.next())
-            if (componentName == expectedComponent) {
-                return true
-            }
-        }
-        return false
     }
 
     fun isNotificationListenerEnabled(context: Context): Boolean {
@@ -82,15 +61,16 @@ object ServiceStatusHelper {
         return powerManager.isIgnoringBatteryOptimizations(context.packageName)
     }
 
-    fun openAccessibilitySettings(context: Context) {
-        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+    fun openNotificationListenerSettings(context: Context) {
+        val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         runCatching { context.startActivity(intent) }
     }
 
-    fun openNotificationListenerSettings(context: Context) {
-        val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+    fun openAppDetailsSettings(context: Context) {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", context.packageName, null)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         runCatching { context.startActivity(intent) }
