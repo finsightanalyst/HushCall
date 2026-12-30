@@ -62,13 +62,10 @@ class SpamOverlayAccessibilityService : AccessibilityService() {
         val pkg = event.packageName?.toString().orEmpty()
         if (pkg.isEmpty() || pkg == packageName) return
 
-        // Avoid inspecting pure launcher or keyboard events unless explicitly a spam toast/notification
-        val isTelecomOrCarrier = SpamAlertMatcher.isKnownTelecomPackage(pkg)
-        if (!isTelecomOrCarrier &&
-            (pkg.contains("launcher") || pkg.contains("inputmethod") || pkg.contains("keyboard") || pkg == "com.android.systemui")
-        ) {
-            if (event.eventType != AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED) return
-        }
+        // Hard privacy gate: strictly inspect only dialer, telecom, and Indian carrier packages.
+        // Banking, UPI, messaging, and all other apps are completely ignored.
+        if (!SpamAlertMatcher.isAllowedAccessibilityPackage(pkg)) return
+        val isTelecomOrCarrier = true
 
         val collectedText = buildString {
             event.text?.forEach { cs ->
@@ -81,9 +78,7 @@ class SpamOverlayAccessibilityService : AccessibilityService() {
             }
         }
 
-        val rootNode = if (event.eventType != AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED) {
-            runCatching { rootInActiveWindow }.getOrNull()
-        } else null
+        val rootNode = runCatching { rootInActiveWindow }.getOrNull()
 
         val windowText = if (rootNode != null) {
             val sb = StringBuilder()

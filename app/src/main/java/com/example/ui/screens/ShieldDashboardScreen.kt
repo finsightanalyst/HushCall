@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AccessibilityNew
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -144,7 +145,7 @@ fun ShieldDashboardScreen(
                         title = stringResource(R.string.guard_accessibility_title),
                         description = stringResource(R.string.guard_accessibility_desc),
                         isEnabled = guards.accessibilityEnabled,
-                        isOptional = false,
+                        isOptional = true,
                         onClick = onRequestAccessibility,
                         testTag = "guard_accessibility_card"
                     )
@@ -178,6 +179,13 @@ fun ShieldDashboardScreen(
                         testTag = "guard_battery_card"
                     )
                 }
+            }
+
+            item {
+                UpiCompatibilityCard(
+                    accessibilityEnabled = guards.accessibilityEnabled,
+                    onManageAccessibility = onRequestAccessibility
+                )
             }
 
             item {
@@ -640,6 +648,79 @@ private fun GuardStatusCard(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp)
             )
+        }
+    }
+}
+
+@Composable
+private fun UpiCompatibilityCard(
+    accessibilityEnabled: Boolean,
+    onManageAccessibility: () -> Unit
+) {
+    val extras = LocalHushCallExtras.current
+    val accent = if (accessibilityEnabled) extras.warning else extras.success
+    val container = if (accessibilityEnabled) extras.warningContainer else extras.successContainer
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("upi_compatibility_card"),
+        color = container,
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f))
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.AccountBalanceWallet,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.upi_compat_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = accent,
+                    modifier = Modifier.weight(1f)
+                )
+                if (!accessibilityEnabled) {
+                    Surface(
+                        color = accent.copy(alpha = 0.16f),
+                        shape = RoundedCornerShape(999.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.upi_compat_action_safe),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = accent,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = stringResource(
+                    if (accessibilityEnabled) R.string.upi_compat_body_on else R.string.upi_compat_body_off
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (accessibilityEnabled) {
+                Spacer(modifier = Modifier.height(8.dp))
+                TextButton(
+                    onClick = onManageAccessibility,
+                    modifier = Modifier.testTag("upi_manage_accessibility_btn")
+                ) {
+                    Text(
+                        text = stringResource(R.string.upi_compat_action_pause),
+                        color = accent
+                    )
+                }
+            }
         }
     }
 }

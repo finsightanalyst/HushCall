@@ -11,8 +11,8 @@ permissions:
   contents: write
 
 jobs:
-  build-debug-apk:
-    name: Build HushCall Debug APK
+  build-release-apk:
+    name: Build HushCall Release APK
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -44,22 +44,34 @@ jobs:
           printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n84831b9409646a918e30573bab4c9c91346d8abd\nd56f5187479451eabf01fb78af6dfcb131a6481e\n" > "$SDK_ROOT/licenses/android-sdk-license"
           printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n" > "$SDK_ROOT/licenses/android-sdk-preview-license"
 
-      - name: Prepare debug keystore
+      - name: Prepare release keystore
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          if [ -f "debug.keystore.base64" ]; then
-            echo "Decoding existing debug.keystore.base64"
-            base64 -d debug.keystore.base64 > debug.keystore
-          elif [ ! -f "debug.keystore" ]; then
-            echo "Generating debug.keystore for CI build"
+          KEYSTORE_FILE="$RUNNER_TEMP/hushcall-release.jks"
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            echo "Using persistent release keystore from GitHub Secrets"
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+            echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=$RELEASE_STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$RELEASE_KEY_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "Generating release keystore for non-debuggable APK build"
+            PASS="hushcall-ci-release"
             keytool -genkeypair -v \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
+              -keystore "$KEYSTORE_FILE" \
+              -storepass "$PASS" \
+              -alias upload \
+              -keypass "$PASS" \
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+              -dname "CN=HushCall,OU=Mobile,O=HushCall,L=Bengaluru,S=KA,C=IN"
+            echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$PASS" >> "$GITHUB_ENV"
           fi
 
       - name: Set up Gradle
@@ -67,48 +79,50 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Build Debug APK
+      - name: Build non-debuggable Release APK
         run: |
           if [ -f "./gradlew" ] && [ -f "./gradle/wrapper/gradle-wrapper.jar" ]; then
             chmod +x ./gradlew
-            ./gradlew :app:assembleDebug --no-daemon --stacktrace
+            ./gradlew :app:assembleRelease --no-daemon --stacktrace
           else
-            gradle :app:assembleDebug --no-daemon --stacktrace
+            gradle :app:assembleRelease --no-daemon --stacktrace
+          fi
+
+      - name: Sign & verify Release APK (v2 + v3)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(ls "$SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n1)"
+          SRC_APK="$(ls app/build/outputs/apk/release/*.apk | head -n1)"
+          echo "Source release APK: $SRC_APK"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" sign \
+              --ks "$KEYSTORE_PATH" \
+              --ks-key-alias upload \
+              --ks-pass "env:STORE_PASSWORD" \
+              --key-pass "env:KEY_PASSWORD" \
+              --v1-signing-enabled true \
+              --v2-signing-enabled true \
+              --v3-signing-enabled true \
+              --out HushCall.apk \
+              "$SRC_APK"
+            "$APKSIGNER" verify --verbose HushCall.apk
+          else
+            cp "$SRC_APK" HushCall.apk
           fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HushCall-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: HushCall-release-apk
+          path: HushCall.apk
           if-no-files-found: error
           retention-days: 30
-
-      - name: Prepare & verify signed APK for Release
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          APKSIGNER="$(ls "$SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n1)"
-          if [ -n "$APKSIGNER" ]; then
-            "$APKSIGNER" sign \
-              --ks debug.keystore \
-              --ks-key-alias androiddebugkey \
-              --ks-pass pass:android \
-              --key-pass pass:android \
-              --v1-signing-enabled true \
-              --v2-signing-enabled true \
-              --v3-signing-enabled true \
-              --out HushCall.apk \
-              app/build/outputs/apk/debug/app-debug.apk
-            "$APKSIGNER" verify --verbose HushCall.apk
-          else
-            cp app/build/outputs/apk/debug/app-debug.apk HushCall.apk
-          fi
 
       - name: Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: HushCall v1.0.${{ github.run_number }}
-          body: "Automated build of HushCall. Download **HushCall.apk** below to install directly on Android."
+          body: "Non-debuggable release build of **HushCall** with Accessibility strictly scoped to dialer & Indian carrier apps (never UPI/banking apps), zero Contacts permission, and zero Internet permission. Note: uninstall any older debug build first before installing this release APK."
           files: HushCall.apk
           make_latest: "true"

@@ -3,7 +3,7 @@
 
     <!-- System Services -->
     <string name="accessibility_service_label">HushCall Overlay Guard</string>
-    <string name="accessibility_service_description">Detects and dismisses intrusive carrier and dialer spam alert popups (Airtel, Jio, Vi, BSNL) in real time and logs intercepted alerts strictly on your device. No data ever leaves your phone.</string>
+    <string name="accessibility_service_description">Strictly scoped to dialer, telecom, and Indian carrier apps (Airtel, Jio, Vi, BSNL) to dismiss spam alert popups. Never monitors UPI, banking, or messaging apps, has zero Contacts or Internet permission, and stores logs only on your device.</string>
     <string name="notification_listener_label">HushCall Alert Silencer</string>
     <string name="call_screening_label">HushCall Pre-Ring Screener</string>
 
@@ -40,13 +40,20 @@
     <string name="action_add_number">Block Number</string>
 
     <string name="guard_accessibility_title">Accessibility Overlay Guard</string>
-    <string name="guard_accessibility_desc">Auto-dismisses spam warning popups &amp; flash banners before they interrupt you</string>
+    <string name="guard_accessibility_desc">Scoped strictly to dialer &amp; carrier apps — never reads UPI or banking apps</string>
     <string name="guard_notification_title">Notification Alert Silencer</string>
     <string name="guard_notification_desc">Cancels carrier spam alerts &amp; telemarketing banners in real time</string>
     <string name="guard_screening_title">Pre-Ring Call Screener</string>
     <string name="guard_screening_desc">Optional Android caller screening to silently reject blocked numbers &amp; 140/160 series</string>
     <string name="guard_battery_title">Unrestricted Background</string>
     <string name="guard_battery_desc">Prevents Android from pausing HushCall while your screen is locked</string>
+
+    <!-- UPI & Banking Compatibility -->
+    <string name="upi_compat_title">UPI &amp; Banking Compatibility</string>
+    <string name="upi_compat_body_on">Overlay Guard is restricted to dialer &amp; carrier apps only and never reads payment apps. However, some strict UPI/bank apps (PhonePe, GPay, YONO, HDFC, BHIM) block payments whenever any sideloaded app has Accessibility turned on. If a payment is blocked, tap below to turn Overlay Guard off—Notification Silencer &amp; Pre-Ring Screener keep working.</string>
+    <string name="upi_compat_body_off">UPI-Safe Mode active: Accessibility Overlay Guard is off, so banking and UPI apps will not flag HushCall. Notification Alert Silencer and Pre-Ring Call Screener still block spam alerts and 140/160 calls silently.</string>
+    <string name="upi_compat_action_pause">Manage Overlay Guard</string>
+    <string name="upi_compat_action_safe">UPI-Safe Mode On</string>
 
     <!-- Self Test -->
     <string name="test_channel_name">HushCall Self-Test Alerts</string>
@@ -56,7 +63,7 @@
 
     <!-- Prominent Disclosure -->
     <string name="disclosure_title">Accessibility Access Disclosure</string>
-    <string name="disclosure_body">HushCall uses the Android AccessibilityService API solely to detect and automatically dismiss intrusive telecom spam alert popups and banners (such as Airtel, Jio, Vi, BSNL, and dialer spam warnings).\n\n• Only reads window text when matching spam alert rules.\n• Never sends, shares, or uploads any data — HushCall has zero Internet permission.\n• Saves intercepted alert logs locally on your device so you can review and block numbers.</string>
+    <string name="disclosure_body">HushCall uses the Android AccessibilityService API solely to detect and automatically dismiss intrusive telecom spam alert popups inside dialer and Indian carrier apps (Airtel, Jio, Vi, BSNL).\n\n• Strictly restricted to dialer &amp; carrier packages — never inspects UPI, banking, or messaging apps.\n• Zero Contacts permission &amp; zero Internet permission — no data ever leaves your phone.\n• Optional: you can leave this off and still use Notification Silencer and Pre-Ring Call Screener if your banking app blocks Accessibility services.</string>
     <string name="disclosure_accept">Continue to Settings</string>
     <string name="disclosure_decline">Not Now</string>
 
@@ -93,8 +100,8 @@
 
     <!-- Settings -->
     <string name="settings_title">Shield Settings</string>
-    <string name="settings_privacy_badge">100% On-Device • Zero Internet Permission</string>
-    <string name="settings_privacy_body">HushCall operates entirely offline. All intercepted spam alert logs, blocked numbers, and filter keywords stay strictly inside your phone\'s private local database.</string>
+    <string name="settings_privacy_badge">100% On-Device • Zero Contacts • Zero Internet</string>
+    <string name="settings_privacy_body">HushCall operates entirely offline and never requests Contacts, Call Log, or Internet permissions. Accessibility is strictly restricted to dialer and carrier apps only.</string>
     <string name="settings_group_behavior">Interception Behavior</string>
     <string name="settings_group_prefixes">India Telemarketer Series (Pre-Ring)</string>
     <string name="settings_group_appearance">Appearance</string>

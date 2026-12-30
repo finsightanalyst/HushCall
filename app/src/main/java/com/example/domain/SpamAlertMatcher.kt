@@ -32,25 +32,31 @@ object SpamAlertMatcher {
         "dismiss", "close", "ignore", "not now", "got it", "ok", "okay", "cancel", "hide", "skip"
     )
 
-    // Dialer and carrier package hints (never limits matching if a keyword rule matches cleanly)
+    // Strictly scoped dialer, telecom, and Indian carrier packages for Accessibility overlay guarding.
+    // Never includes payment, UPI, banking, messaging, or general apps.
     val KNOWN_TELECOM_PACKAGES = setOf(
         "com.google.android.dialer",
         "com.android.dialer",
         "com.android.incallui",
+        "com.android.phone",
+        "com.android.server.telecom",
         "com.samsung.android.incallui",
         "com.samsung.android.dialer",
         "com.oplus.dialer",
         "com.coloros.dialer",
+        "com.oneplus.dialer",
         "com.vivo.dialer",
         "com.miui.dialer",
-        "com.android.phone",
         "com.myairtelapp",
         "com.jio.myjio",
         "com.jio.jioengage",
         "com.mventus.selfcare.activity", // Vi app
-        "in.bsnl.selfcare",
-        "com.truecaller"
+        "in.bsnl.selfcare"
     )
+
+    fun isAllowedAccessibilityPackage(packageName: String): Boolean {
+        return KNOWN_TELECOM_PACKAGES.contains(packageName.lowercase(Locale.ROOT))
+    }
 
     fun evaluate(
         text: String,
